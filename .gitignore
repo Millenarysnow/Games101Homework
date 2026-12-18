@@ -1,0 +1,13 @@
+*
+!*/
+
+!/.git*
+!/.gitignore
+
+!**.pdf
+!**.cpp
+!**.hpp
+!**.h
+!CMakeLists.txt
+
+!README.md
