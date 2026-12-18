@@ -3,6 +3,7 @@
 #include <eigen3/Eigen/Eigen>
 #include <iostream>
 #include <opencv2/opencv.hpp>
+#include <cmath>
 
 constexpr double MY_PI = 3.1415926;
 
@@ -27,6 +28,16 @@ Eigen::Matrix4f get_model_matrix(float rotation_angle)
     // Create the model matrix for rotating the triangle around the Z axis.
     // Then return it.
 
+    float rad = rotation_angle * MY_PI / 180; // 注意： cos 和 sin 都接收弧度
+
+    Eigen::Matrix4f translate;
+    translate << cos(rad), -sin(rad), 0, 0,
+    sin(rad), cos(rad), 0, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1;
+
+    model = translate * model;
+
     return model;
 }
 
@@ -40,6 +51,32 @@ Eigen::Matrix4f get_projection_matrix(float eye_fov, float aspect_ratio,
     // TODO: Implement this function
     // Create the projection matrix for the given parameters.
     // Then return it.
+
+    float n = -zNear;
+    float f = -zFar;
+    float fov_rad = eye_fov * MY_PI / 180.0f;
+    float h = 2.0f * tan(fov_rad / 2.0f) * zNear;
+    float w = aspect_ratio * h;
+
+    Eigen::Matrix4f presp2ortho;
+    presp2ortho << n, 0, 0, 0,
+    0, n, 0, 0,
+    0, 0, n + f, -n * f,
+    0, 0, 1, 0;
+
+    Eigen::Matrix4f orthoscale;
+    orthoscale << 2 / w, 0, 0, 0,
+    0, 2 / h, 0, 0,
+    0, 0, 2 / (n - f), 0,
+    0, 0, 0, 1;
+
+    Eigen::Matrix4f orthotrans;
+    orthotrans << 1, 0, 0, 0,
+    0, 1, 0, 0,
+    0, 0, 1, -(n + f) / 2.0f,
+    0, 0, 0, 1;
+
+    projection = orthoscale * orthotrans * presp2ortho * projection;
 
     return projection;
 }
